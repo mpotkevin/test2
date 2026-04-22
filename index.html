@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="zh-TW" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>數字連線產生器</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <style>
+  * { box-sizing: border-box; }
+  body { font-family: 'Noto Sans TC', sans-serif; margin: 0; }
+  .mono { font-family: 'Space Mono', monospace; }
+
+  @media print {
+    .no-print { display: none !important; }
+    .print-area { 
+      width: 210mm; height: 297mm; margin: 0; padding: 10mm;
+      border: none !important; box-shadow: none !important;
+      page-break-after: always;
+    }
+    body { background: white !important; }
+  }
+
+  .slider-track::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 22px; height: 22px;
+    background: #1a1a2e; border-radius: 50%; cursor: pointer;
+    border: 3px solid #e94560;
+  }
+  .slider-track::-moz-range-thumb {
+    width: 22px; height: 22px; background: #1a1a2e;
+    border-radius: 50%; cursor: pointer; border: 3px solid #e94560;
+  }
+  .slider-track {
+    -webkit-appearance: none; height: 6px; border-radius: 3px;
+    background: linear-gradient(90deg, #e94560, #0f3460); outline: none;
+  }
+
+  .btn-primary {
+    background: #e94560; color: white; transition: all 0.2s;
+  }
+  .btn-primary:hover { background: #d63851; transform: translateY(-1px); }
+  .btn-primary:active { transform: translateY(0); }
+
+  .btn-secondary {
+    background: #0f3460; color: white; transition: all 0.2s;
+  }
+  .btn-secondary:hover { background: #163d6f; transform: translateY(-1px); }
+
+  .card {
+    background: #16213e; border: 1px solid #1a3a5c; border-radius: 16px;
+  }
+
+  .preview-frame {
+    background: white; border-radius: 8px; position: relative;
+    aspect-ratio: 210/297; width: 100%; overflow: hidden;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .fade-up { animation: fadeUp 0.4s ease-out both; }
+  .fade-up-1 { animation-delay: 0.05s; }
+  .fade-up-2 { animation-delay: 0.1s; }
+  .fade-up-3 { animation-delay: 0.15s; }
+</style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full" style="background: #0a0a1a; color: #e0e0e0;">
+  <div id="app" class="h-full overflow-auto w-full">
+   <!-- Header -->
+   <header class="no-print px-4 py-4 sm:py-5 text-center fade-up" style="background: linear-gradient(180deg, #1a1a2e 0%, #0a0a1a 100%);">
+    <h1 id="main-title" class="text-xl sm:text-2xl font-bold tracking-wide" style="color: #e94560;">🔢 數字連線遊戲產生器</h1>
+    <p class="text-xs sm:text-sm mt-1 opacity-60">Trail Making Test — 職能治療評估與訓練工具</p>
+   </header>
+   <main class="no-print max-w-5xl mx-auto px-4 pb-8">
+    <!-- Controls -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
+     <!-- Left: Parameters -->
+     <div class="card p-4 sm:p-5 fade-up fade-up-1">
+      <h2 class="text-sm font-semibold mb-4 flex items-center gap-2" style="color: #e94560;"><i data-lucide="sliders-horizontal" style="width:18px;height:18px;"></i> 參數設定</h2><!-- Number Count -->
+      <div class="mb-5">
+       <div class="flex justify-between items-center mb-2">
+        <label class="text-sm font-medium">數字數量</label> <span id="countVal" class="mono text-sm font-bold" style="color:#e94560;">15</span>
+       </div><input type="range" id="numCount" min="5" max="40" value="15" class="slider-track w-full">
+       <div class="flex justify-between text-xs opacity-40 mt-1"><span>5</span><span>40</span>
+       </div>
+      </div><!-- Circle Size -->
+      <div class="mb-5">
+       <div class="flex justify-between items-center mb-2">
+        <label class="text-sm font-medium">圓圈大小</label> <span id="sizeVal" class="mono text-sm font-bold" style="color:#e94560;">32px</span>
+       </div><input type="range" id="circleSize" min="18" max="56" value="32" class="slider-track w-full">
+       <div class="flex justify-between text-xs opacity-40 mt-1"><span>小 (18)</span><span>大 (56)</span>
+       </div>
+      </div><!-- Font size inside circles -->
+      <div class="mb-5">
+       <div class="flex justify-between items-center mb-2">
+        <label class="text-sm font-medium">數字字體大小</label> <span id="fontVal" class="mono text-sm font-bold" style="color:#e94560;">14px</span>
+       </div><input type="range" id="fontSize" min="8" max="28" value="14" class="slider-track w-full">
+       <div class="flex justify-between text-xs opacity-40 mt-1"><span>8</span><span>28</span>
+       </div>
+      </div><!-- Line thickness for answer -->
+      <div class="mb-4">
+       <div class="flex justify-between items-center mb-2">
+        <label class="text-sm font-medium">連線粗細（答案）</label> <span id="lineVal" class="mono text-sm font-bold" style="color:#e94560;">1.5px</span>
+       </div><input type="range" id="lineWidth" min="0.5" max="4" step="0.5" value="1.5" class="slider-track w-full">
+      </div><!-- Show answer toggle -->
+      <div class="flex items-center gap-3 mb-4">
+       <button id="answerToggle" onclick="toggleAnswer()" class="relative w-11 h-6 rounded-full transition-colors" style="background:#2a2a4a;"> <span id="answerDot" class="absolute top-1 left-1 w-4 h-4 rounded-full bg-gray-400 transition-all"></span> </button> <label class="text-sm">顯示答案連線</label>
+      </div><!-- Worksheet title -->
+      <div class="mb-2">
+       <label class="text-sm font-medium block mb-1">工作表標題</label> <input type="text" id="sheetTitle" value="數字連線練習" maxlength="30" class="w-full px-3 py-2 rounded-lg text-sm bg-[#0f1a30] border border-[#1a3a5c] text-white outline-none focus:border-[#e94560] transition">
+      </div>
+     </div><!-- Right: Actions -->
+     <div class="card p-4 sm:p-5 fade-up fade-up-2 flex flex-col">
+      <h2 class="text-sm font-semibold mb-4 flex items-center gap-2" style="color: #e94560;"><i data-lucide="zap" style="width:18px;height:18px;"></i> 操作</h2><button onclick="generate()" class="btn-primary w-full py-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 mb-3"> <i data-lucide="shuffle" style="width:18px;height:18px;"></i> 隨機產生新圖 </button> <button onclick="downloadPDF()" class="btn-secondary w-full py-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 mb-3"> <i data-lucide="download" style="width:18px;height:18px;"></i> 下載 A4 PDF </button> <button onclick="window.print()" class="w-full py-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 mb-3 border border-[#1a3a5c] text-gray-300 hover:bg-[#1a2540] transition"> <i data-lucide="printer" style="width:18px;height:18px;"></i> 直接列印 </button>
+      <div class="mt-auto pt-4 border-t border-[#1a3a5c]">
+       <p class="text-xs opacity-50 leading-relaxed">💡 提示：調整參數後點擊「隨機產生」即可更新預覽。PDF 輸出為標準 A4 (210×297mm) 尺寸，適合直接列印使用。</p>
+      </div>
+     </div>
+    </div><!-- Preview -->
+    <div class="card p-4 sm:p-5 fade-up fade-up-3">
+     <h2 class="text-sm font-semibold mb-3 flex items-center gap-2" style="color: #e94560;"><i data-lucide="eye" style="width:18px;height:18px;"></i> 預覽</h2>
+     <div class="max-w-md mx-auto">
+      <div class="preview-frame" id="previewFrame">
+       <canvas id="previewCanvas"></canvas>
+      </div>
+     </div>
+    </div>
+   </main><!-- Hidden print area -->
+   <div id="printContainer" class="print-area hidden"></div>
+  </div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script>
+// State
+let points = [];
+let showAnswer = false;
+
+// DOM refs
+const numCount = document.getElementById('numCount');
+const circleSize = document.getElementById('circleSize');
+const fontSize = document.getElementById('fontSize');
+const lineWidth = document.getElementById('lineWidth');
+const countVal = document.getElementById('countVal');
+const sizeVal = document.getElementById('sizeVal');
+const fontVal = document.getElementById('fontVal');
+const lineVal = document.getElementById('lineVal');
+const sheetTitle = document.getElementById('sheetTitle');
+const canvas = document.getElementById('previewCanvas');
+const ctx = canvas.getContext('2d');
+
+// Slider listeners
+numCount.oninput = () => { countVal.textContent = numCount.value; };
+circleSize.oninput = () => { sizeVal.textContent = circleSize.value + 'px'; };
+fontSize.oninput = () => { fontVal.textContent = fontSize.value + 'px'; };
+lineWidth.oninput = () => { lineVal.textContent = lineWidth.value + 'px'; };
+
+function toggleAnswer() {
+  showAnswer = !showAnswer;
+  const dot = document.getElementById('answerDot');
+  const toggle = document.getElementById('answerToggle');
+  if (showAnswer) {
+    dot.style.transform = 'translateX(20px)';
+    dot.style.background = '#e94560';
+    toggle.style.background = '#3a1a2a';
+  } else {
+    dot.style.transform = 'translateX(0)';
+    dot.style.background = '#9ca3af';
+    toggle.style.background = '#2a2a4a';
+  }
+  draw();
+}
+
+function generatePoints(count, radius, w, h) {
+  // margins in ratio of canvas
+  const margin = radius + 10;
+  const titleSpace = 60;
+  const pts = [];
+  const minDist = radius * 2.2;
+  let attempts = 0;
+
+  while (pts.length < count && attempts < 5000) {
+    const x = margin + Math.random() * (w - margin * 2);
+    const y = titleSpace + margin + Math.random() * (h - titleSpace - margin * 2);
+    let ok = true;
+    for (const p of pts) {
+      const d = Math.hypot(p.x - x, p.y - y);
+      if (d < minDist) { ok = false; break; }
+    }
+    if (ok) pts.push({ x, y, num: pts.length + 1 });
+    attempts++;
+  }
+  return pts;
+}
+
+function draw(targetCtx, targetW, targetH) {
+  const c = targetCtx || ctx;
+  const W = targetW || canvas.width;
+  const H = targetH || canvas.height;
+  const r = parseInt(circleSize.value);
+  const fs = parseInt(fontSize.value);
+  const lw = parseFloat(lineWidth.value);
+
+  c.clearRect(0, 0, W, H);
+  c.fillStyle = '#ffffff';
+  c.fillRect(0, 0, W, H);
+
+  // Title
+  const title = sheetTitle.value || '數字連線練習';
+  c.fillStyle = '#1a1a1a';
+  c.font = `bold 22px 'Noto Sans TC', sans-serif`;
+  c.textAlign = 'center';
+  c.fillText(title, W / 2, 36);
+
+  // Subtitle line
+  c.fillStyle = '#999';
+  c.font = `12px 'Noto Sans TC', sans-serif`;
+  c.fillText(`請依照 1→${points.length} 的順序連線`, W / 2, 54);
+
+  if (!points.length) return;
+
+  // Scale points to target
+  const scaleX = W / canvas.width || 1;
+  const scaleY = H / canvas.height || 1;
+  const scaled = targetCtx ? points.map(p => ({ ...p, x: p.x * scaleX, y: p.y * scaleY })) : points;
+  const scaledR = targetCtx ? r * Math.min(scaleX, scaleY) : r;
+  const scaledFs = targetCtx ? fs * Math.min(scaleX, scaleY) : fs;
+  const scaledLw = targetCtx ? lw * Math.min(scaleX, scaleY) : lw;
+
+  // Answer lines
+  if (showAnswer) {
+    c.strokeStyle = '#ccc';
+    c.lineWidth = scaledLw;
+    c.setLineDash([4, 4]);
+    c.beginPath();
+    for (let i = 0; i < scaled.length; i++) {
+      if (i === 0) c.moveTo(scaled[i].x, scaled[i].y);
+      else c.lineTo(scaled[i].x, scaled[i].y);
+    }
+    c.stroke();
+    c.setLineDash([]);
+  }
+
+  // Circles and numbers
+  for (const p of scaled) {
+    c.beginPath();
+    c.arc(p.x, p.y, scaledR / 2, 0, Math.PI * 2);
+    c.fillStyle = '#fff';
+    c.fill();
+    c.strokeStyle = '#1a1a2e';
+    c.lineWidth = 1.8;
+    c.stroke();
+
+    c.fillStyle = '#1a1a2e';
+    c.font = `bold ${scaledFs}px 'Space Mono', monospace`;
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillText(String(p.num), p.x, p.y);
+  }
+
+  // Start indicator
+  if (scaled.length > 0) {
+    const s = scaled[0];
+    c.beginPath();
+    c.arc(s.x, s.y, scaledR / 2 + 4, 0, Math.PI * 2);
+    c.strokeStyle = '#e94560';
+    c.lineWidth = 2;
+    c.stroke();
+  }
+
+  // Footer
+  c.fillStyle = '#bbb';
+  c.font = `10px 'Noto Sans TC', sans-serif`;
+  c.textAlign = 'right';
+  c.fillText('姓名：＿＿＿＿＿  日期：＿＿＿＿＿', W - 20, H - 14);
+}
+
+function generate() {
+  const frame = document.getElementById('previewFrame');
+  const w = frame.clientWidth;
+  const h = frame.clientHeight;
+  canvas.width = w;
+  canvas.height = h;
+  canvas.style.width = '100%';
+  canvas.style.height = '100%';
+
+  const count = parseInt(numCount.value);
+  const r = parseInt(circleSize.value);
+  points = generatePoints(count, r / 2, w, h);
+  draw();
+}
+
+async function downloadPDF() {
+  const { jsPDF } = window.jspdf;
+  const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+
+  // Create offscreen canvas at A4 300dpi
+  const dpi = 300;
+  const mmToPx = dpi / 25.4;
+  const pW = Math.round(210 * mmToPx);
+  const pH = Math.round(297 * mmToPx);
+
+  const offCanvas = document.createElement('canvas');
+  offCanvas.width = pW;
+  offCanvas.height = pH;
+  const offCtx = offCanvas.getContext('2d');
+
+  // Draw at high resolution without scaling points
+  draw(offCtx, pW, pH);
+
+  const imgData = offCanvas.toDataURL('image/png');
+  pdf.addImage(imgData, 'PNG', 0, 0, 210, 297);
+  pdf.save(`${sheetTitle.value || '數字連線練習'}.pdf`);
+}
+
+// Init
+generate();
+lucide.createIcons();
+
+// Element SDK
+const defaultConfig = {
+  app_title: '數字連線遊戲產生器',
+  background_color: '#0a0a1a',
+  surface_color: '#16213e',
+  text_color: '#e0e0e0',
+  primary_action_color: '#e94560',
+  secondary_action_color: '#0f3460',
+  font_family: 'Noto Sans TC',
+  font_size: 14
+};
+
+window.elementSdk.init({
+  defaultConfig,
+  onConfigChange: async (config) => {
+    const bg = config.background_color || defaultConfig.background_color;
+    const surface = config.surface_color || defaultConfig.surface_color;
+    const text = config.text_color || defaultConfig.text_color;
+    const primary = config.primary_action_color || defaultConfig.primary_action_color;
+    const secondary = config.secondary_action_color || defaultConfig.secondary_action_color;
+    const font = config.font_family || defaultConfig.font_family;
+    const fs = config.font_size || defaultConfig.font_size;
+
+    document.body.style.background = bg;
+    document.body.style.color = text;
+    document.body.style.fontFamily = `${font}, sans-serif`;
+    document.body.style.fontSize = fs + 'px';
+
+    document.querySelectorAll('.card').forEach(el => {
+      el.style.background = surface;
+      el.style.borderColor = surface;
+    });
+
+    document.querySelectorAll('.btn-primary').forEach(el => el.style.background = primary);
+    document.querySelectorAll('.btn-secondary').forEach(el => el.style.background = secondary);
+
+    const title = document.getElementById('main-title');
+    title.textContent = '🔢 ' + (config.app_title || defaultConfig.app_title);
+    title.style.color = primary;
+
+    document.querySelectorAll('[style*="color:#e94560"], [style*="color: #e94560"]').forEach(el => {
+      el.style.color = primary;
+    });
+  },
+  mapToCapabilities: (config) => ({
+    recolorables: [
+      { get: () => config.background_color || defaultConfig.background_color, set: v => { config.background_color = v; window.elementSdk.setConfig({ background_color: v }); } },
+      { get: () => config.surface_color || defaultConfig.surface_color, set: v => { config.surface_color = v; window.elementSdk.setConfig({ surface_color: v }); } },
+      { get: () => config.text_color || defaultConfig.text_color, set: v => { config.text_color = v; window.elementSdk.setConfig({ text_color: v }); } },
+      { get: () => config.primary_action_color || defaultConfig.primary_action_color, set: v => { config.primary_action_color = v; window.elementSdk.setConfig({ primary_action_color: v }); } },
+      { get: () => config.secondary_action_color || defaultConfig.secondary_action_color, set: v => { config.secondary_action_color = v; window.elementSdk.setConfig({ secondary_action_color: v }); } },
+    ],
+    borderables: [],
+    fontEditable: {
+      get: () => config.font_family || defaultConfig.font_family,
+      set: v => { config.font_family = v; window.elementSdk.setConfig({ font_family: v }); }
+    },
+    fontSizeable: {
+      get: () => config.font_size || defaultConfig.font_size,
+      set: v => { config.font_size = v; window.elementSdk.setConfig({ font_size: v }); }
+    }
+  }),
+  mapToEditPanelValues: (config) => new Map([
+    ['app_title', config.app_title || defaultConfig.app_title]
+  ])
+});
+</script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9f05a999004f8f21',t:'MTc3Njg3MTc1MC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
